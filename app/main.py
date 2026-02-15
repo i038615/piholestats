@@ -94,6 +94,7 @@ def client_details(
 ):
     range_name = validate_range(range)
     limit_value = validate_limit(limit)
+    warning = None
 
     try:
         clients_data = db.get_clients()
@@ -110,10 +111,12 @@ def client_details(
             statuses=ALLOWED_STATUSES,
         )
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Failed to query Pi-hole DB: {exc}") from exc
+        clients_data = []
+        blocked = []
+        allowed = []
+        warning = f"Unable to read Pi-hole database: {exc}"
 
-    warning = None
-    if not clients_data:
+    if not clients_data and not warning:
         warning = "No client identifiers were found. Pi-hole privacy level may be masking clients."
 
     return templates.TemplateResponse(
@@ -145,4 +148,3 @@ def run() -> None:
 
 if __name__ == "__main__":
     run()
-
