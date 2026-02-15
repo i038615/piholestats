@@ -79,6 +79,16 @@ sudo systemctl status piholestats.service --no-pager
 curl -i http://127.0.0.1:8088/clients
 ```
 
+Permission note:
+
+- The DB file is typically owned by `pihole:pihole` with mode `640`.
+- If you do not run the service as root, grant read access first, e.g.:
+
+```bash
+sudo usermod -aG pihole <service-user>
+sudo systemctl restart piholestats.service
+```
+
 ## Configuration
 
 Environment variables:
