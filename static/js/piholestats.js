@@ -45,10 +45,43 @@
     });
   }
 
+  function domainTargetFromInputs(domain) {
+    const range = document.getElementById("domainRangeSelect")?.value || "24h";
+    const limit = document.getElementById("domainLimitSelect")?.value || "25";
+    return `/domains/${encodeURIComponent(domain)}?range=${encodeURIComponent(range)}&limit=${encodeURIComponent(limit)}`;
+  }
+
+  function bindDomainSelectionForm() {
+    const form = document.getElementById("domain-select-form");
+    if (!form) return;
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const domain = document.getElementById("domainInput")?.value?.trim();
+      if (!domain) return;
+      window.location.assign(domainTargetFromInputs(domain));
+    });
+  }
+
+  function bindDomainLinks() {
+    document.querySelectorAll(".domain-link[data-domain]").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        event.preventDefault();
+        const domain = link.getAttribute("data-domain");
+        if (!domain) return;
+        window.location.assign(domainTargetFromInputs(domain));
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initDataTable("#clients-table", [1, "desc"]);
+    initDataTable("#domains-table", [1, "desc"]);
+    initDataTable("#domain-client-table", [1, "desc"]);
     initDataTable(".domain-table", [1, "desc"]);
     bindClientSelectionForm();
     bindClientLinks();
+    bindDomainSelectionForm();
+    bindDomainLinks();
   });
 })();

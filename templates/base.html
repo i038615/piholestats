@@ -44,6 +44,12 @@
                   <p>Stats per client</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href="/domains" class="nav-link {% block domains_nav_class %}{% endblock %}">
+                  <i class="nav-icon fas fa-globe"></i>
+                  <p>Stats per domain</p>
+                </a>
+              </li>
             </ul>
           </nav>
         </div>
@@ -83,4 +89,3 @@
     <script src="{{ url_for('static', path='js/piholestats.js') }}"></script>
   </body>
 </html>
-

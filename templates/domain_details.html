@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block domains_nav_class %}active{% endblock %}
+{% block content %}
+<div class="card card-success card-outline">
+  <div class="card-header">
+    <h3 class="card-title">Selection</h3>
+  </div>
+  <div class="card-body">
+    <form id="domain-select-form" class="form-inline">
+      <label for="domainInput" class="mr-2">Domain</label>
+      <input
+        id="domainInput"
+        class="form-control mr-3"
+        list="domainDatalist"
+        value="{{ domain_name }}"
+        placeholder="example.com"
+        autocomplete="off"
+      />
+      <datalist id="domainDatalist">
+        {% for d in domains %}
+        <option value="{{ d.domain }}"></option>
+        {% endfor %}
+      </datalist>
+
+      <label for="domainRangeSelect" class="mr-2">Time range</label>
+      <select id="domainRangeSelect" class="form-control mr-3">
+        {% for r in ranges %}
+        <option value="{{ r }}" {% if r == selected_range %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="domainLimitSelect" class="mr-2">Limit</label>
+      <select id="domainLimitSelect" class="form-control mr-3">
+        {% for l in limits %}
+        <option value="{{ l }}" {% if l == selected_limit %}selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn btn-success">Refresh</button>
+    </form>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="small-box bg-success">
+      <div class="inner">
+        <h3>{{ summary.allowed_pct }}%</h3>
+        <p>Allowed Calls ({{ summary.allowed_calls }} / {{ summary.total_calls }})</p>
+      </div>
+      <div class="icon"><i class="fas fa-check-circle"></i></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="small-box bg-danger">
+      <div class="inner">
+        <h3>{{ summary.blocked_pct }}%</h3>
+        <p>Blocked Calls ({{ summary.blocked_calls }} / {{ summary.total_calls }})</p>
+      </div>
+      <div class="icon"><i class="fas fa-ban"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Per-client Call Percentages for {{ domain_name }}</h3>
+  </div>
+  <div class="card-body p-0">
+    <table id="domain-client-table" class="table table-striped table-bordered table-sm m-0">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Total Calls</th>
+          <th>Allowed Calls</th>
+          <th>Allowed %</th>
+          <th>Blocked Calls</th>
+          <th>Blocked %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in client_rows %}
+        <tr>
+          <td>{{ row.client }}</td>
+          <td>{{ row.total_calls }}</td>
+          <td>{{ row.allowed_calls }}</td>
+          <td>{{ row.allowed_pct }}%</td>
+          <td>{{ row.blocked_calls }}</td>
+          <td>{{ row.blocked_pct }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+

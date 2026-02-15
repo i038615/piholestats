@@ -60,6 +60,45 @@ def build_top_domains_query(
     return sql, params
 
 
+def build_top_clients_for_domain_query(
+    domain: str,
+    min_timestamp: int | None,
+    limit: int,
+) -> tuple[str, list[Any]]:
+    allowed_placeholders = ", ".join("?" for _ in ALLOWED_STATUSES)
+    blocked_placeholders = ", ".join("?" for _ in BLOCKED_STATUSES)
+    clauses = [
+        "domain = ?",
+        "client IS NOT NULL",
+        "client != ''",
+    ]
+    where_params: list[Any] = [domain]
+
+    if min_timestamp is not None:
+        clauses.append('"timestamp" >= ?')
+        where_params.append(min_timestamp)
+
+    sql = f"""
+        SELECT
+            client,
+            COUNT(*) AS total_calls,
+            SUM(CASE WHEN status IN ({allowed_placeholders}) THEN 1 ELSE 0 END) AS allowed_calls,
+            SUM(CASE WHEN status IN ({blocked_placeholders}) THEN 1 ELSE 0 END) AS blocked_calls
+        FROM queries
+        WHERE {' AND '.join(clauses)}
+        GROUP BY client
+        ORDER BY total_calls DESC
+        LIMIT ?
+    """
+    params: list[Any] = [
+        *ALLOWED_STATUSES,
+        *BLOCKED_STATUSES,
+        *where_params,
+    ]
+    params.append(limit)
+    return sql, params
+
+
 @dataclass
 class DBSnapshotManager:
     settings: Settings
@@ -127,3 +166,75 @@ class DBSnapshotManager:
             rows = conn.execute(sql, params).fetchall()
         return [{"domain": row["domain"], "hits": row["hits"]} for row in rows]
 
+    def get_domains(self, range_name: str, limit: int = 200) -> list[dict[str, Any]]:
+        min_timestamp = min_timestamp_for_range(range_name)
+        clauses = [
+            "domain IS NOT NULL",
+            "domain != ''",
+        ]
+        params: list[Any] = []
+        if min_timestamp is not None:
+            clauses.append('"timestamp" >= ?')
+            params.append(min_timestamp)
+        params.append(limit)
+        sql = f"""
+            SELECT domain, COUNT(*) AS total_queries
+            FROM queries
+            WHERE {' AND '.join(clauses)}
+            GROUP BY domain
+            ORDER BY total_queries DESC
+            LIMIT ?
+        """
+        with self.connect() as conn:
+            rows = conn.execute(sql, params).fetchall()
+        return [{"domain": row["domain"], "total_queries": row["total_queries"]} for row in rows]
+
+    def get_domain_client_stats(
+        self,
+        domain: str,
+        range_name: str,
+        limit: int,
+    ) -> tuple[list[dict[str, Any]], dict[str, float]]:
+        min_timestamp = min_timestamp_for_range(range_name)
+        sql, params = build_top_clients_for_domain_query(
+            domain=domain,
+            min_timestamp=min_timestamp,
+            limit=limit,
+        )
+        with self.connect() as conn:
+            rows = conn.execute(sql, params).fetchall()
+
+        data: list[dict[str, Any]] = []
+        total_calls_sum = 0
+        total_allowed_sum = 0
+        total_blocked_sum = 0
+
+        for row in rows:
+            total_calls = int(row["total_calls"] or 0)
+            allowed_calls = int(row["allowed_calls"] or 0)
+            blocked_calls = int(row["blocked_calls"] or 0)
+            total_calls_sum += total_calls
+            total_allowed_sum += allowed_calls
+            total_blocked_sum += blocked_calls
+            allowed_pct = round((allowed_calls / total_calls) * 100, 2) if total_calls else 0.0
+            blocked_pct = round((blocked_calls / total_calls) * 100, 2) if total_calls else 0.0
+            data.append(
+                {
+                    "client": row["client"],
+                    "total_calls": total_calls,
+                    "allowed_calls": allowed_calls,
+                    "blocked_calls": blocked_calls,
+                    "allowed_pct": allowed_pct,
+                    "blocked_pct": blocked_pct,
+                }
+            )
+
+        summary_total_pct_base = total_calls_sum if total_calls_sum else 1
+        summary = {
+            "total_calls": total_calls_sum,
+            "allowed_calls": total_allowed_sum,
+            "blocked_calls": total_blocked_sum,
+            "allowed_pct": round((total_allowed_sum / summary_total_pct_base) * 100, 2),
+            "blocked_pct": round((total_blocked_sum / summary_total_pct_base) * 100, 2),
+        }
+        return data, summary

@@ -1,7 +1,7 @@
 # PiHoleStats
 
 PiHoleStats is a lightweight FastAPI dashboard that reads Pi-hole's long-term
-SQLite query database and provides per-client domain statistics.
+SQLite query database and provides advanced per-client and per-domain statistics.
 
 MVP features:
 
@@ -9,6 +9,11 @@ MVP features:
 - Client detail page (`/clients/{client_id}`)
 - Top blocked domains table per client
 - Top allowed domains table per client
+- Domain selector (`/domains`)
+- Domain detail page (`/domains/{domain_name}`)
+- Per-client percentages for a selected domain:
+  - allowed calls (%)
+  - blocked calls (%)
 - Time range selector: `1h`, `24h`, `7d`, `30d`, `all`
 - Limit selector: `10`, `25`, `50`
 - Pi-hole-inspired layout (sidebar, top nav, cards, tables)
@@ -42,6 +47,7 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8088
 Open:
 
 - http://127.0.0.1:8088/clients
+- http://127.0.0.1:8088/domains
 
 Run tests:
 
