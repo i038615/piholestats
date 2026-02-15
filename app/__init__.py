@@ -1,0 +1,2 @@
+"""PiHoleStats application package."""
+

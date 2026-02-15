@@ -1,0 +1,55 @@
+:root {
+  --pihole-green: #3f9142;
+  --pihole-green-dark: #2f6c31;
+  --pihole-bg: #f4f6f9;
+  --pihole-sidebar: #1f2d25;
+}
+
+body {
+  font-family: "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+  background: var(--pihole-bg);
+}
+
+.main-sidebar {
+  background: var(--pihole-sidebar) !important;
+}
+
+.brand-link,
+.navbar-brand {
+  color: var(--pihole-green-dark) !important;
+  font-weight: 600;
+}
+
+.main-sidebar .brand-link {
+  color: #e9f6ea !important;
+}
+
+.btn-success,
+.card-success.card-outline {
+  border-color: var(--pihole-green) !important;
+}
+
+.card-success:not(.card-outline) > .card-header,
+.card-success.card-outline > .card-header {
+  background-color: #f0f8f0;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.content-wrapper > .content {
+  padding-bottom: 1rem;
+}
+
+.dataTables_filter,
+.dataTables_info,
+.dataTables_paginate {
+  margin: 0.75rem;
+}
+
+.alert-warning {
+  border-left: 4px solid #e0a800;
+}
+
