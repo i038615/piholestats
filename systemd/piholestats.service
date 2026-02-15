@@ -8,18 +8,16 @@ User=root
 Group=root
 WorkingDirectory=/opt/piholestats
 Environment=PIHOLE_DB_PATH=/etc/pihole/pihole-FTL.db
-Environment=PIHOLESTATS_SNAPSHOT_PATH=/tmp/piholestats/pihole-FTL-copy.db
+Environment=PIHOLESTATS_SNAPSHOT_PATH=/run/piholestats/pihole-FTL-copy.db
 Environment=PIHOLESTATS_REFRESH_SECONDS=15
-ExecStartPre=/usr/bin/mkdir -p /tmp/piholestats
 ExecStart=/opt/piholestats/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8088
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
-PrivateTmp=true
 ProtectHome=true
 ProtectSystem=full
-ReadWritePaths=/tmp/piholestats
+RuntimeDirectory=piholestats
+RuntimeDirectoryMode=0750
 
 [Install]
 WantedBy=multi-user.target
-
